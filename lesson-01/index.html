@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<!-- © Anas Abdulhkim. All rights reserved. Published for feedback only; please do not copy or redistribute. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Anas Abdulhkim">
+<meta name="copyright" content="© Anas Abdulhkim. All rights reserved.">
+<title>الاسم صحيح الآخر ومعتل الآخر - الدرس الأول</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-naskh-arabic@5/arabic-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-naskh-arabic@5/arabic-700.css">
+<style>
+:root{--bg:#faf6ee;--card:#fffdf9;--ink:#22303a;--line:#e3dac8;--ok:#2e7d32;--bad:#b3261e}
+.k-gen,body[data-k=gen]{--c:#2d4f73;--soft:#e4ecf5}
+.k-maq,body[data-k=maq]{--c:#0f6e6a;--soft:#e2f1ef}
+.k-man,body[data-k=man]{--c:#9a4b00;--soft:#fbeadb}
+.k-mam,body[data-k=mam]{--c:#6a3fa8;--soft:#eee6f8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Naskh Arabic','Amiri','Traditional Arabic','Segoe UI',serif;font-size:clamp(17px,1.95vw,24px);line-height:1.8;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;color:var(--c);opacity:.07;font-weight:700}
+#bg span{position:absolute;white-space:nowrap}
+header,footer{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 16px}
+.ttl{flex:1;text-align:center;line-height:1.3}
+.ttl small{display:block;color:var(--c);font-size:.6em}
+.ttl h1{font-size:1.1em;margin:0}
+.prog{min-width:84px;text-align:center;font-size:.7em}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:2px;direction:rtl;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c)}
+main{position:relative;flex:1;overflow:auto;padding:4px 16px;display:flex}
+.panel{margin:auto;width:min(980px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 24px;box-shadow:0 4px 18px #0000000d}
+h2{margin:0 0 6px;color:var(--c);font-size:1.1em}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:2px 16px;min-height:46px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+button.primary{background:var(--c);border-color:var(--c);color:#fff}
+button:focus-visible{outline:3px solid #d08700;outline-offset:2px}
+.small{min-height:38px;padding:0 12px;font-size:.8em}
+.def{background:var(--soft);border-radius:12px;padding:6px 16px;border-inline-start:6px solid var(--c)}
+.term{border:0;background:none;padding:0 2px;min-height:0;color:var(--c);text-decoration:underline dotted;text-underline-offset:6px}
+.term-btn{min-height:34px;padding:0 10px;font-size:.75em;color:var(--c);border-color:var(--c);background:var(--soft)}
+.rules{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:10px;margin-top:10px}
+.rule{border:2px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:4px 8px;text-align:center;background:#fff}
+.rule b{display:block;color:var(--c);font-size:1.3em;line-height:1.5}
+.rule .l1{font-size:.85em}.rule .l2{font-size:.8em;color:#4a5a66}
+.note{margin:6px 0 0;font-size:.9em}
+.goals{margin:6px 0 0;padding-inline-start:1.4em}
+.big{font-size:1.6em;color:var(--c);text-align:center;margin:4px 0;font-weight:700}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px}
+.words button.sel{background:var(--c);border-color:var(--c);color:#fff}
+.cols{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:12px;margin-top:8px}
+.col{border:2px dashed var(--c);border-radius:14px;padding:6px;min-height:110px;cursor:pointer}
+.col>button{width:100%;background:var(--soft);border-color:transparent;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.chip{background:var(--soft);border-radius:10px;padding:0 12px}
+#msg{min-height:1.8em;text-align:center;margin-top:4px}
+.ok,.right{color:var(--ok)}.bad,.wrong{color:var(--bad)}
+.q{border-bottom:1px solid var(--line);padding:3px 0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}.q:last-child{border:0}
+.qt{font-weight:700;flex:1 1 320px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button.right{background:#e6f4e7;border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts button.wrong{background:#fbe9e7;border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.why{flex-basis:100%;font-size:.85em;color:var(--ok);line-height:1.5}.why:empty{display:none}
+.wr{border-bottom:1px solid var(--line);padding:5px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.wr:last-child{border:0}
+.wr .pr{flex:1}
+.ans{flex:1.2;background:var(--soft);border-radius:10px;padding:2px 12px}
+.ans small{display:block;color:#4a5a66}
+.hd{display:flex;align-items:center;gap:10px}.hd h2{margin:0;flex:1}
+.hintbox.info{background:#e8f0fa;border-color:#2d4f73}
+.lamp.info{border-color:#2d4f73;background:#e8f0fa}
+.lamp{min-height:42px;min-width:46px;padding:0 8px;font-size:1.1em;border-color:#d08700;background:#fff7e0}
+.hintbox{background:#fff7e0;border:2px solid #d08700;border-radius:10px;padding:2px 12px;margin:4px 0;font-size:.9em}
+.hl{color:#c2410c;font-weight:700}.cw{color:#1d5fd1;font-weight:700}.cy{color:#c2185b;font-weight:700}
+.instr{margin:0 0 4px;font-size:.9em;color:#4a5a66}
+.shake{animation:s .35s}@keyframes s{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+dialog{max-height:92vh;overflow:auto;font-size:.92em;font:inherit;color:inherit;background:var(--card);border:3px solid var(--c);border-radius:18px;width:min(620px,92vw);padding:12px 22px}
+dialog::backdrop{background:#0006}
+.dstick{position:sticky;bottom:-12px;background:var(--card);padding:6px 0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:8px}.list button{text-align:right}
+@media (max-width:700px){.rules{grid-template-columns:1fr}.wr{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body data-k="gen">
+<div id="bg" aria-hidden="true"></div>
+<header>
+  <div class="row"><button id="review" class="small">📖 مراجعة</button><button id="index" class="small">☰ الفهرس</button></div>
+  <div class="ttl"><small id="sec"></small><h1 id="title"></h1></div>
+  <div class="prog"><span id="prog"></span><div class="bar"><i id="barfill"></i></div></div>
+</header>
+<main><section class="panel" id="panel"></section></main>
+<footer>
+  <button id="prev">السابق</button>
+  <div class="row"><button id="show">أظهر الإجابة</button><button id="reset">أعد المحاولة</button></div>
+  <button id="next" class="primary">التالي</button>
+</footer>
+<dialog id="dlg"></dialog>
+
+<script>
+/* ===================== المحتوى: عدّل النصوص هنا فقط ===================== */
+const T = (id, text) => `<button class="term" data-card="${id}">${text}</button>`;
+const CARDS = {
+  muarab: { title:'تذكّر: المُعْرَبُ والمَبْنِيُّ',
+    lines:['<b>المُعْرَبُ:</b> يتغيَّرُ آخرُه بتغيُّرِ موقعِه: جاءَ الولدُ، رأيتُ الولدَ.','<b>المَبْنِيُّ:</b> يَثبُتُ آخرُه: جاءَ هؤلاءِ، رأيتُ هؤلاءِ.'],
+    question:'جرّب: «هذا» مُعْرَبٌ أم مبنيٌّ؟', options:['مُعْرَب','مبنيّ'], a:1 },
+  idafa: { title:'تذكّر: الإضافة',
+    lines:['نسبةُ اسمٍ إلى اسمٍ بعدَه؛ فالأوّلُ <b>مُضافٌ</b>، والثاني <b>مُضافٌ إليه</b> وهو <b>مجرورٌ دائمًا</b>.','مثال: كِتابُ <u>الطّالبِ</u> · قاضي <u>المدينةِ</u>'],
+    question:'جرّب: ما المضافُ إليه في «بابُ البيتِ»؟', options:['باب','البيتِ'], a:1 },
+  lazima: { title:'ما معنى «لازمة»؟',
+    lines:['<b>الألفُ اللازمة</b> (في المقصور):','✓ «مُسْتَشْفى»، «فَتى»: ألفٌ أصيلةٌ ثابتة، لا تتغيّرُ في أيِّ حالةٍ إعرابية.','✗ «طالِبا العلمِ» (مثنّى مرفوع): الألفُ علامةُ رفعٍ فقط، وتصيرُ ياءً في النصبِ والجرّ («طالِبَيِ العلم»)، فهي غيرُ لازمة.',
+             '<b>الياءُ اللازمة</b> (في المنقوص):','✓ «القاضي»، «الساعي»: ياءٌ ثابتةٌ جزءٌ من الكلمة.','✗ «كِتابي» (ياءُ المتكلّم) أو «مُعلِّمِي المدرسة» (ياءُ جمعِ المذكّرِ السالم): ضميرٌ أو علامةُ إعراب، فهي غيرُ لازمة.',
+             '<b>الخلاصة:</b> «لازمة» = الحرفُ ثابتٌ وأصيلٌ في الكلمة، وليس علامةَ إعرابٍ ولا ضميرًا.'] },
+  inn: { title:'تلميح: إنَّ وأخواتُها',
+    lines:['إنَّ، أنَّ، كأنَّ، لكنَّ، ليتَ، لعلَّ.','تَنصِبُ المبتدأَ ويُسمّى <b>اسمَها</b>، وترفعُ الخبرَ ويُسمّى <b>خبرَها</b> — عكسَ «كان».','مثال: العِلمُ نورٌ ← إنَّ العِلمَ نورٌ'],
+    question:'في «إنَّ العلمَ نورٌ»: ما إعرابُ «العلمَ»؟', options:['اسمُ إنَّ منصوب','خبرُ إنَّ مرفوع'], a:0 }
+};
+
+const CW=x=>`<span class="cw">${x}</span>`, CY=x=>`<span class="cy">${x}</span>`;
+const W=`ثالثةٌ أصلُها ${CW('واو')}، فتُكتب (ا).`, Y=`ثالثةٌ أصلُها ${CY('ياء')}، فتُكتب (ى).`, F='رابعةٌ فأكثر، فتُكتب (ى).';
+const SCREENS = [
+/* ١ تمهيد */
+{ sec:'تمهيد', kind:'gen', type:'intro', title:'الاسمُ صحيحُ الآخرِ ومعتلُّ الآخر', sub:'المقصور · المنقوص · الممدود',
+  goals:['أُميِّزُ بين صحيحِ الآخرِ ومعتلِّ الآخر.','أَتَعَرَّفُ الِاسْمَ الْمَقْصُورَ وَالْمَنْقُوصَ وَالْمَمْدُودَ وَأَكْتُبُهَا كِتَابَةً صَحِيحَةً.','أُعْرِبُ الِاسْمَ الْمَقْصُورَ وَالْمَنْقُوصَ.'] },
+{ sec:'تمهيد', kind:'gen', type:'check', label:'تمهيد', title:'تمهيد: ماذا أعرف؟', instruction:'اختر الإجابة. وإن احتجتَ إلى تذكيرٍ فاضغط «تذكّر».',
+  questions:[
+   {q:'حروفُ العلّةِ هي:', options:['ا ، و ، ي','ب ، ت ، ث','ء ، ن ، م'], a:0, why:'حروفُ العلّة: الألفُ والواوُ والياء.'},
+   {q:'أيُّ الكلمتين آخرُها حرفُ علّة؟', options:['قَلَم','عَصا'], a:1, why:'«عَصا» تنتهي بألف.'},
+   {q:'«هؤلاءِ» مُعْرَبٌ أم مبنيّ؟', options:['مُعْرَب','مبنيّ'], a:1, why:'لا يتغيَّرُ آخرُه.', card:'muarab'},
+   {q:'ما المضافُ إليه في «بابُ البيتِ»؟', options:['باب','البيتِ'], a:1, why:'المضافُ إليه مجرورٌ دائمًا.', card:'idafa'},
+   {q:'«جاءَ الولدُ»: ما إعرابُ «الولدُ»؟', options:['فاعلٌ مرفوع','مفعولٌ به منصوب','مضافٌ إليه مجرور'], a:0, why:'الولدُ هو الذي قام بالفعل.'}
+  ] },
+/* ٢ صحيح ومعتل */
+{ sec:'صحيح ومعتل', kind:'gen', type:'rule', title:'صحيحُ الآخرِ ومعتلُّ الآخر',
+  definition:'يَنقسمُ الاسمُ المُعرَبُ بحسبِ آخرِه إلى قسمين:',
+  rules:[['صحيحُ الآخر','ليس في آخرِه ألفٌ لازمةٌ ولا ياءٌ لازمةٌ غيرُ مشدَّدةٍ مكسورٌ ما قبلَها','مُحمَّد · كِتاب · فاطِمة · كُرسِيّ'],
+         ['معتلُّ الآخر','في آخرِه ألفٌ لازمةٌ أو ياءٌ لازمةٌ غيرُ مشدَّدةٍ مكسورٌ ما قبلَها','الفَتى · القاضي · العَصا']],
+  notes:['حروفُ العلّة: <b>ا و ي</b> &nbsp;·&nbsp; والمعتلُّ الآخرِ نوعان: <b>المقصور</b> و<b>المنقوص</b>.',
+         '<b>«لازمة»</b> تعني أنّ الحرفَ ثابتٌ وأصيلٌ في الكلمة، وليس علامةَ إعرابٍ ولا ضميرًا. &nbsp; «كُرسِيّ» صحيحُ الآخر لأنّ ياءه مشدَّدة.'],
+  cards:[['lazima','ما معنى «لازمة»؟ أمثلة']] },
+{ sec:'صحيح ومعتل', kind:'gen', type:'sort', title:'أُصنِّفُ الأسماءَ وفقَ الجدولِ الآتي:', instruction:'طريقةُ العمل: المسِ الكلمةَ أولًا، ثم المسِ المجموعةَ المناسبةَ لها.', /* TODO (تطوير لاحق): إضافة السحب والإفلات (drag & drop) لتمارين التصنيف */
+  groups:['صحيحُ الآخر','مُعتلُّ الآخر'], hint:'انظر إلى الحرف الأخير: هل هو ألفٌ لازمة أو ياءٌ لازمةٌ بعد كسرة؟',
+  items:[['مُحمَّد',0,'آخرُه دال.'],['الفَتى',1,'آخرُه ألفٌ لازمة.'],['كِتاب',0,'آخرُه باء.'],['القاضِي',1,'آخرُه ياءٌ لازمةٌ مكسورٌ ما قبلَها.'],['فاطِمة',0,'آخرُه تاءٌ مربوطة، وليست حرفَ علّة.'],['العَصا',1,'آخرُه ألفٌ لازمة.']] },
+/* ٣ المقصور */
+{ sec:'المقصور', kind:'maq', type:'rule', title:'الاسمُ المَقْصُورُ',
+  definition:`اسمٌ ${T('muarab','مُعْرَبٌ')} ينتهي بألفٍ لازمةٍ مفتوحٍ ما قبلَها.`, heading:'كيف نكتبُ الألف؟',
+  rules:[['ا',`ثالثةٌ أصلُها ${CW('واو')}`,`عَصا ← عَصَ${CW('و')}ان`],['ى',`ثالثةٌ أصلُها ${CY('ياء')}`,`فَتى ← فَتَ${CY('ي')}ان`],['ى','رابعةٌ فأكثر','مُصْطَفى · مُسْتَشْفى']] },
+{ sec:'المقصور', kind:'maq', type:'check', title:'تدريب: أيُّها مقصور؟', instruction:'اختر الإجابةَ الصحيحة.',
+  questions:[
+   {q:'أيُّها اسمٌ مقصور؟', options:['القاضي','المُسْتَشْفى','السَّماء'], a:1, why:'«المُسْتَشْفى» ينتهي بألفٍ لازمةٍ مفتوحٍ ما قبلَها.'},
+   {q:'أيُّها اسمٌ مقصور؟', options:['سَعى','العَصا','كِتاب'], a:1, why:'«سَعى» فعلٌ وليس اسمًا.'},
+   {q:`كيف تُكتبُ الألفُ في «فَتَـ_» (فَتَ${CY('ي')}ان)؟`, options:['ا','ى'], a:1, why:Y},
+   {q:`كيف تُكتبُ الألفُ في «عَصَـ_» (عَصَ${CW('و')}ان)؟`, options:['ا','ى'], a:0, why:W}
+  ] },
+{ sec:'المقصور', kind:'maq', type:'sort', title:'تدريب: صنِّف حسب رسم الألف', instruction:'المس كلمةً، ثم المس المجموعةَ المناسبة.',
+  groups:['ألفٌ قائمة (ا)','ألفٌ على صورة الياء (ى)'], hint:'عُدَّ الحروف: هل الألفُ ثالثةٌ أم رابعةٌ فأكثر؟ وإن كانت ثالثةً فما أصلُها؟',
+  items:[['العُلا',0,W],['فَتًى',1,Y],['العَصا',0,W],['حَصًى',1,Y],['الصَّفا',0,W],['يَحْيى',1,'اسمُ عَلَمٍ يُكتب بـ(ى)، وهو حالةٌ خاصّة.'],['الرِّضا',0,W],
+         ['مُسْتَشْفًى',1,F],['مُصْطَفى',1,F],['القُرى',1,Y],['لَيْلى',1,F],['السَّنا',0,W],['مَسْعًى',1,F]] },
+/* ٤ المنقوص */
+{ sec:'المنقوص', kind:'man', type:'rule', title:'الاسمُ المَنقُوص',
+  definition:`اسمٌ ${T('muarab','مُعْرَبٌ')} ينتهي بياءٍ لازمةٍ غيرِ مشدَّدةٍ مكسورٍ ما قبلَها.`, heading:'أمثلة',
+  rules:[['القاضِي','ياءٌ لازمةٌ بعد كسرة','القاضي عادل'],['المُحامِي','ياءٌ لازمةٌ بعد كسرة','المحامي ماهر'],['السّاعِي','ياءٌ لازمةٌ بعد كسرة','الساعي إلى الخير']],
+  notes:['الفرق: <b>المقصور</b> آخرُه ألف، و<b>المنقوص</b> آخرُه ياء.'] },
+{ sec:'المنقوص', kind:'man', type:'write', title:'تدريب: صُغِ اسمًا منقوصًا من الفعل', instruction:'اكتبْ في دفترك، ثم اضغط «أظهر الإجابة». مثال: رَجا ← الرّاجي',
+  items:[{p:'دَعا ←',a:'الدّاعي',w:'اسمُ الفاعل على وزن «فاعِل».'},{p:'نَجا ←',a:'الناجي',w:'اسمُ الفاعل على وزن «فاعِل».'},{p:'قَضى ←',a:'القاضي',w:'اسمُ الفاعل على وزن «فاعِل».'},{p:'حَمى ←',a:'الحامي',w:'اسمُ الفاعل على وزن «فاعِل».'},{p:'سَعى ←',a:'الساعي',w:'اسمُ الفاعل على وزن «فاعِل».'}] },
+{ sec:'المنقوص', kind:'man', type:'rule', title:'حَذفُ ياءِ المَنقُوص',
+  definition:`متى تبقى الياءُ؟ ومتى تُحذف؟ &nbsp; ${T('idafa','📖 تذكّر: الإضافة')}`,
+  rules:[['القاضِي','مع «ال» أو الإضافة: تبقى الياء','جاءَ القاضي · قاضي المدينةِ'],['قاضٍ','بلا «ال» ولا إضافة: تُحذفُ في الرفع والجرّ','هذا قاضٍ · مررتُ بقاضٍ'],['قاضِيًا','في النصب: تبقى الياء','رأيتُ قاضيًا']],
+  notes:['تُعوَّضُ الياءُ المحذوفةُ بتنوينِ كسرٍ يُسمّى <b>تنوينَ العِوَض</b>.'] },
+{ sec:'المنقوص', kind:'man', type:'write', title:'تدريب: احذفْ «ال» وغيِّرْ ما يلزم', instruction:'اكتبْ في دفترك، ثم اضغط «أظهر الإجابة».',
+  items:[{p:'هذا <b>المُحامي</b> ← هذا …',a:'هذا مُحامٍ',w:'رفعٌ بلا «ال»: تُحذف الياءُ ويظهرُ تنوينُ العِوَض.'},
+         {p:'مررتُ <b>بالسّاعي</b> ← مررتُ …',a:'مررتُ بساعٍ',w:'جرٌّ بلا «ال»: تُحذف الياء.'},
+         {p:'رأيتُ <b>القاضي</b> ← رأيتُ …',a:'رأيتُ قاضيًا',w:'نصبٌ: تبقى الياء.'},
+         {p:'صحِّح: جاءَ قاضِيٌ.',a:'جاءَ قاضٍ',w:'الرفعُ بلا «ال»: تُحذف الياء.'}] },
+/* ٥ الإعراب */
+{ sec:'الإعراب', kind:'gen', type:'rule', title:'الحركاتُ المُقدَّرة',
+  definition:'الحركةُ <b>المُقدَّرة</b> لا تظهرُ على آخرِ الكلمة، لكنّنا نقدِّرُها ونَذكرُها في الإعراب.',
+  rules:[['المقصور','تُقدَّرُ عليه الضمّةُ والفتحةُ والكسرةُ <b>للتعذُّر</b>','جاءَ الفتى · رأيتُ الفتى · مررتُ بالفتى','maq'],
+         ['المنقوص','تُقدَّرُ عليه الضمّةُ والكسرةُ <b>للثِّقل</b>، وتظهرُ الفتحة','جاءَ القاضي · مررتُ بالقاضي · رأيتُ القاضيَ','man']],
+  notes:['التعذُّر: يستحيلُ نطقُ الحركة على الألف. &nbsp;·&nbsp; الثِّقل: يَثقُلُ نطقُ الضمّة والكسرة على الياء.'],
+  cards:[['inn','تلميح: إنَّ وأخواتُها']] },
+{ sec:'الإعراب', kind:'gen', type:'write', title:'تدريب: أعرِبْ الكلمةَ الملوَّنة', instruction:'اكتبْ الإعرابَ في دفترك، ثم اضغط «أظهر الإجابة».',
+  items:[{p:'ذاكرتْ <span class="hl">ليلى</span> الدرس.',a:'فاعلٌ مرفوع، وعلامةُ رفعِه الضمّةُ المقدَّرةُ على الألف.',w:'مقصور: الحركةُ مقدَّرةٌ للتعذُّر.'},
+         {p:'ليسَ <span class="hl">الفتى</span> مَن يقولُ: كان أبي.',a:'اسمُ «ليس» مرفوع، وعلامةُ رفعِه الضمّةُ المقدَّرةُ على الألف.',w:'«ليس» من أخوات «كان»: ترفعُ الاسم.'},
+         {p:'التقى الأصدقاءُ في <span class="hl">النادي</span>.',a:'اسمٌ مجرورٌ بـ«في»، وعلامةُ جرِّه الكسرةُ المقدَّرةُ على الياء.',w:'منقوص: الكسرةُ تُقدَّر للثِّقل.'},
+         {p:'﴿أَجِيبُوا <span class="hl">دَاعِيَ</span> اللَّهِ﴾',a:'مفعولٌ به منصوب، وعلامةُ نصبِه الفتحةُ الظاهرة.',w:'في المنقوص تظهرُ الفتحة.'},
+         {p:'كلُّكم <span class="hl">راعٍ</span>.',a:'خبرٌ مرفوع، وعلامةُ رفعِه الضمّةُ المقدَّرةُ على الياءِ المحذوفة.',w:'بلا «ال» ولا إضافة: حُذفت الياء.'}] },
+/* ٦ الحروف الأصلية والزائدة */
+{ sec:'الأصلية والزائدة', kind:'gen', type:'rule', title:'الحروفُ الأصليّةُ والزائدة',
+  definition:'لكلِّ كلمةٍ <b>جذرٌ</b> من حروفٍ أصليّة، وقد تُضافُ إليه حروفٌ زائدة.',
+  rules:[['الأصليّة','حروفُ جذرِ الكلمة','كاتِب ← ك ت ب'],['الزائدة','ما أُضيفَ إلى الجذر','في «كاتِب» الألفُ زائدة'],['كيف نعرفُ؟','نَرُدُّ الكلمةَ إلى فعلِها','كَتَبَ ← لا ألفَ في الفعل']],
+  notes:['هذه الخطوةُ تمهيدٌ لفهمِ الاسمِ الممدود.'] },
+{ sec:'الأصلية والزائدة', kind:'gen', type:'check', title:'تدريب: أصليّةٌ أم زائدة؟', instruction:'اختر الإجابةَ الصحيحة.',
+  questions:[
+   {q:'الألفُ في «صَحْراء» (ص ح ر) :', options:['زائدة','أصليّة'], a:0, why:'الجذرُ ص ح ر؛ فالألفُ ليست من الجذر.'},
+   {q:'الألفُ في «عُلَماء» (ع ل م) :', options:['زائدة','أصليّة'], a:0, why:'الجذرُ ع ل م؛ فالألفُ زائدة.'},
+   {q:'الألفُ في «ماء» :', options:['زائدة','أصليّة'], a:1, why:'ألفُ «ماء» أصليّةٌ منقلبةٌ عن حرفٍ أصلي.'}
+  ] },
+/* ٧ الممدود */
+{ sec:'الممدود', kind:'mam', type:'rule', title:'الاسمُ المَمدُود',
+  definition:`اسمٌ ${T('muarab','مُعْرَبٌ')} آخرُه <b>همزةٌ</b> قبلَها <b>ألفٌ زائدة</b>.`, heading:'أمثلة',
+  rules:[['صَحْراء','الألفُ زائدةٌ قبلَ الهمزة','ممدود'],['سَماء','الألفُ زائدةٌ قبلَ الهمزة','ممدود'],['ماء','الألفُ أصليّة','ليس ممدودًا']],
+  notes:['الممدودُ من <b>صحيحِ الآخر</b> لأنّ آخرَه همزة.'] },
+{ sec:'الممدود', kind:'mam', type:'sort', title:'تدريب: ممدودٌ أم لا؟', instruction:'المس كلمةً، ثم المس المجموعةَ المناسبة.',
+  groups:['ممدود','ليس ممدودًا'], hint:'ابحثْ عن ألفٍ قبلَ الهمزة، ثم اسألْ: هل هي زائدة؟',
+  items:[['صَحْراء',0,'ألفٌ زائدةٌ قبلَ الهمزة.'],['ماء',1,'ألفُها أصليّة.'],['عُلَماء',0,'ألفٌ زائدةٌ قبلَ الهمزة.'],['سَماء',0,'ألفٌ زائدةٌ قبلَ الهمزة.'],['خَطَأ',1,'لا ألفَ قبلَ الهمزة.'],['خَطّاء',0,'ألفٌ زائدةٌ قبلَ الهمزة.']] },
+/* ٨ ملخص واختبار */
+{ sec:'ملخص واختبار', kind:'gen', type:'rule', title:'ملخّصُ الدرس',
+  rules:[['المقصور','ينتهي بألفٍ لازمةٍ مفتوحٍ ما قبلَها','الفَتى · العَصا · مُصْطَفى','maq'],
+         ['المنقوص','ينتهي بياءٍ لازمةٍ غيرِ مشدَّدةٍ مكسورٍ ما قبلَها','القاضي · الداعي','man'],
+         ['الممدود','آخرُه همزةٌ قبلَها ألفٌ زائدة','صَحْراء · سَماء','mam']],
+  notes:['المقصورُ والمنقوصُ <b>معتلّا الآخر</b>، وحركاتُهما تُقدَّر. &nbsp;·&nbsp; المنقوصُ: تُحذفُ ياؤه إذا نُوِّنَ في الرفع والجرّ.'] },
+{ sec:'ملخص واختبار', kind:'gen', type:'quiz', title:'اختبارٌ سريع',
+  questions:[
+   {q:'ما نوعُ «مُرْتَضى»؟', options:['مقصور','منقوص','ممدود','صحيحُ الآخر'], a:0, why:'ينتهي بألفٍ لازمةٍ مفتوحٍ ما قبلَها.'},
+   {q:'ما نوعُ «المُهْتَدِي»؟', options:['مقصور','منقوص','ممدود','صحيحُ الآخر'], a:1, why:'ياءٌ لازمةٌ مكسورٌ ما قبلَها.'},
+   {q:'ما نوعُ «ابْتِداء»؟', options:['مقصور','منقوص','ممدود','صحيحُ الآخر'], a:2, why:'همزةٌ قبلَها ألفٌ زائدة.'},
+   {q:'ما نوعُ «فاطِمة»؟', options:['مقصور','منقوص','ممدود','صحيحُ الآخر'], a:3, why:'آخرُه تاءٌ مربوطة، فهو صحيحُ الآخر.'},
+   {q:'ما نوعُ «وادٍ»؟', options:['مقصور','منقوص','ممدود','صحيحُ الآخر'], a:1, why:'منقوصٌ حُذفت ياؤه بسبب التنوين.'}
+  ] },
+/* ٩ حالات خاصة */
+{ sec:'حالات خاصة (اختياري)', kind:'gen', type:'rule', title:'حالاتٌ خاصّة',
+  definition:'قد يُشبهُ بعضُ الأسماءِ المنقوصَ أو المقصورَ وليس منهما:',
+  rules:[['كُرسِيّ · نَبِيّ','ياءٌ مشدَّدة ← تُعامَلُ معاملةَ الصحيح','تظهرُ عليها الحركات: جاءَ النبيُّ'],
+         ['ظَبْي · دَلْو','حرفُ علّةٍ ساكنٌ بعدَ حرفٍ ساكن ← تُعامَلُ معاملةَ الصحيح','تظهرُ عليها الحركات: رأيتُ ظبيًا'],
+         ['كِتابي · العَرَبيّ · الفارِسيّ','ياءُ المتكلّم أو ياءُ النَّسَب ← ليسا منقوصَين','هذا كتابي · الطالبُ العَرَبيّ'],
+         ['هذا · الذي','مبنيّان ← ليسا مقصورًا ولا منقوصًا','المقصورُ والمنقوصُ معربان فقط']] },
+{ sec:'حالات خاصة (اختياري)', kind:'gen', type:'check', title:'تدريب: منقوصٌ أم لا؟', instruction:'اختر الإجابةَ الصحيحة.',
+  questions:[
+   {q:'«القاضِي»', options:['منقوص','ليس منقوصًا'], a:0, why:'ياءٌ لازمةٌ غيرُ مشدَّدةٍ مكسورٌ ما قبلَها.'},
+   {q:'«كُرسِيّ»', options:['منقوص','ليس منقوصًا'], a:1, why:'ياؤه مشدَّدة.'},
+   {q:'«كِتابِي»', options:['منقوص','ليس منقوصًا'], a:1, why:'الياءُ ياءُ المتكلّم، وهي ضمير.'},
+   {q:'«الذي»', options:['منقوص','ليس منقوصًا'], a:1, why:'مبنيّ، وليس معربًا.'}
+  ] }
+];
+/* ========================= نهاية المحتوى ========================= */
+
+const $ = id => document.getElementById(id);
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const st = {}; let at = 0;
+const BGW = {
+  gen:['صَحيحُ','مُعتَلّ','ا','ى','ي','ء','الاسم','و','المَقْصُور','المَنْقُوص'],
+  maq:['المَقْصُور','ى','الفَتى','ا','العَصا','مُصْطَفى','ى','ا','الهُدى','سَعى'],
+  man:['المَنْقُوص','ي','القاضِي','الدّاعِي','ي','المُحامِي','السّاعِي','قاضٍ','ي','الهادِي'],
+  mam:['المَمْدُود','ء','صَحْراء','سَماء','ء','عُلَماء','ا','بِناء','ء','دُعاء']
+};
+const SPOTS=[[2,10,3.2],[88,14,7],[1,40,6.5],[85,38,3],[3,68,2.8],[91,60,6],[9,84,5],[80,82,3.4],[46,1,3],[50,86,6]];
+
+function init(s){
+  if(s.type==='sort') return {placed:{},sel:null};
+  if(s.type==='check') return {a:{}};
+  if(s.type==='write') return {rev:{}};
+  if(s.type==='quiz') return {i:0,score:0,pick:null,res:[],done:false};
+  return {};
+}
+function S(){ if(!st[at]) st[at]=init(SCREENS[at]); return st[at]; }
+function say(text, cls){ const m=$('msg'); if(m){ m.className=cls||''; m.innerHTML=text; } }
+
+function background(kind){
+  $('bg').innerHTML = BGW[kind].map((w,i)=>{const [x,y,s]=SPOTS[i];return `<span style="left:${x}%;top:${y}%;font-size:${s}em">${w}</span>`}).join('');
+}
+
+function cardBtn(id,label){ return `<button class="term-btn" data-card="${id}">📖 ${label||'تذكّر'}</button>`; }
+
+function renderRule(s){
+  const n = s.rules ? (s.rules.length>3 ? 2 : s.rules.length) : 1;
+  return (s.definition?`<div class="def">${s.definition}</div>`:'') +
+    (s.heading?`<h2 style="margin-top:8px">${s.heading}</h2>`:'') +
+    `<div class="rules" style="--n:${n}">${s.rules.map(r=>`<div class="rule ${r[3]?'k-'+r[3]:''}"><b>${r[0]}</b><div class="l1">${r[1]}</div><div class="l2">${r[2]}</div></div>`).join('')}</div>` +
+    (s.notes||[]).map(x=>`<p class="note">${x}</p>`).join('') +
+    (s.cards?`<div class="row" style="margin-top:6px">${s.cards.map(c=>cardBtn(c[0],c[1])).join('')}</div>`:'');
+}
+function renderIntro(s){
+  return `<div class="big">${s.title}</div><div style="text-align:center;color:var(--c)">${s.sub}</div>
+    <h2 style="margin-top:10px">أهدافُ الدرس</h2><ul class="goals">${s.goals.map(g=>`<li>${g}</li>`).join('')}</ul>
+    <p class="note">استخدم «☰ الفهرس» للانتقال بين الأقسام، و«📖 مراجعة» لبطاقات التذكير.</p>`;
+}
+const USAGE='المسِ الكلمةَ أولًا، ثم المسِ المجموعةَ المناسبةَ لها.';
+function head(s,t){
+  const h=s.title.replace(/^(تدريب|تمهيد):\s*/,'');
+  return `<div class="hd"><h2>${h}</h2>${s.type==='sort'?`<button class="lamp info" data-usage aria-label="طريقة الاستخدام" title="طريقة الاستخدام">ℹ️</button>`:''}${s.hint?`<button class="lamp" data-hint aria-label="تلميح" title="تلميح">💡</button>`:''}</div>`+(t.usageOn&&s.type==='sort'?`<div class="hintbox info">ℹ️ ${USAGE}</div>`:'')+(t.hintOn&&s.hint?`<div class="hintbox">💡 ${s.hint}</div>`:'');
+}
+function renderSort(s,t){
+  const chips = g => s.items.map((it,i)=> t.placed[i] && it[1]===g ? `<span class="chip">${it[0]}</span>` : '').join('');
+  return head(s,t)+`
+    <div class="words">${s.items.map((it,i)=> t.placed[i]?'':`<button data-word="${i}" class="${t.sel===i?'sel':''}">${it[0]}</button>`).join('')}</div>
+    <div class="cols" style="--n:${s.groups.length}">${s.groups.map((g,k)=>`<div class="col" data-group="${k}"><button>${g}</button><div class="chips">${chips(k)}</div></div>`).join('')}</div>
+    <div id="msg" role="status"></div>`;
+}
+function renderCheck(s,t){
+  return head(s,t)+`<p class="instr">${s.instruction||''}</p>` + s.questions.map((q,qi)=>{
+    const a=t.a[qi]||{tried:[],done:false};
+    return `<div class="q"><div class="qt">${ar(qi+1)}. ${q.q} ${q.card?cardBtn(q.card):''}</div>
+      <div class="opts">${q.options.map((o,oi)=>`<button data-q="${qi}" data-o="${oi}" class="${a.done&&oi===q.a?'right':(a.tried.includes(oi)?'wrong':'')}">${o}</button>`).join('')}</div>
+      <div class="why">${a.done?'✓ '+q.why:(a.tried.length?'<span class="bad">✗ حاول مرة أخرى.</span>':'')}</div></div>`;
+  }).join('');
+}
+function renderWrite(s,t){
+  return head(s,t)+`<p class="instr">${s.instruction}</p>` + s.items.map((it,i)=>
+    `<div class="wr"><div class="pr">${ar(i+1)}. ${it.p}</div>` +
+    (t.rev[i] ? `<div class="ans"><b>${it.a}</b>${it.w?`<small>${it.w}</small>`:''}</div>` : `<button data-rev="${i}">أظهر الإجابة</button>`) + `</div>`).join('');
+}
+function renderQuiz(s,t){
+  if(t.done){
+    return `<div class="big">نتيجتُك: ${ar(t.score)} / ${ar(s.questions.length)}</div>` +
+      s.questions.map((q,i)=>`<div class="q"><span class="${t.res[i]?'ok':'bad'}">${t.res[i]?'✓':'✗'}</span> ${q.q} <b>${q.options[q.a]}</b></div>`).join('') +
+      `<div class="row" style="margin-top:8px"><button data-qrestart class="primary">أعد الاختبار</button></div>`;
+  }
+  const q=s.questions[t.i], locked=t.pick!==null;
+  return `<p class="instr">السؤال ${ar(t.i+1)} من ${ar(s.questions.length)}</p><div class="qt">${q.q}</div>
+    <div class="opts" style="margin-top:6px">${q.options.map((o,oi)=>`<button data-qz="${oi}" class="${locked?(oi===q.a?'right':(oi===t.pick?'wrong':'')):''}">${o}</button>`).join('')}</div>
+    <div class="why" style="margin-top:6px">${locked?(t.pick===q.a?'✓ ':'✗ ')+q.why:''}</div>
+    ${locked?`<div class="row"><button data-qnext class="primary">${t.i===s.questions.length-1?'عرض النتيجة':'السؤال التالي'}</button></div>`:''}`;
+}
+
+function render(){
+  const s=SCREENS[at], t=S();
+  document.body.dataset.k = s.kind; background(s.kind);
+  $('title').textContent = ['sort','check','write'].includes(s.type) ? (s.label||'تدريب') : s.title; $('sec').textContent = s.sec;
+  $('prog').textContent = ar(at+1)+' / '+ar(SCREENS.length);
+  $('barfill').style.width = ((at+1)/SCREENS.length*100)+'%';
+  $('prev').disabled = at===0; $('next').disabled = at===SCREENS.length-1;
+  const showAns = ['sort','check','write'].includes(s.type);
+  $('show').hidden=!showAns; $('reset').hidden=!showAns;
+  $('panel').innerHTML = ({intro:renderIntro,rule:renderRule,sort:renderSort,check:renderCheck,write:renderWrite,quiz:renderQuiz})[s.type](s,t);
+}
+
+function openCard(id){
+  const c=CARDS[id], d=$('dlg');
+  d.innerHTML = `<h2>${c.title}</h2>${c.lines.map(l=>`<p style="margin:4px 0">${l}</p>`).join('')}
+    ${c.question?`<p><b>${c.question}</b></p>
+    <div class="row">${c.options.map((o,i)=>`<button data-opt="${i}">${o}</button>`).join('')}</div>`:''}
+    <p id="cardmsg" role="status" style="text-align:center;min-height:1.8em"></p>
+    <div class="row dstick"><button class="primary" data-close>ارجع إلى الدرس</button></div>`;
+  d.onclick = e => {
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.hasAttribute('data-close')) d.close();
+    else if(b.dataset.opt!==undefined){ const ok=+b.dataset.opt===c.a, m=$('cardmsg'); m.className=ok?'ok':'bad'; m.textContent=ok?'✓ أحسنت!':'✗ حاول مرة أخرى'; }
+  };
+  d.showModal(); d.scrollTop=0;
+}
+function openReview(){
+  const d=$('dlg');
+  d.innerHTML = `<h2>📖 بطاقات المراجعة</h2><div class="list">${Object.keys(CARDS).map(id=>`<button data-open="${id}">${CARDS[id].title}</button>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="primary" data-close>إغلاق</button></div>`;
+  d.onclick = e => { const b=e.target.closest('button'); if(!b) return;
+    if(b.hasAttribute('data-close')) d.close(); else if(b.dataset.open) openCard(b.dataset.open); };
+  d.showModal();
+}
+function openIndex(){
+  const d=$('dlg'), secs=[];
+  SCREENS.forEach((s,i)=>{ if(!secs.length || secs[secs.length-1].sec!==s.sec) secs.push({sec:s.sec,i}); });
+  d.innerHTML = `<h2>☰ الفهرس</h2><div class="list">${secs.map(x=>`<button data-go="${x.i}">${x.sec}</button>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="primary" data-close>إغلاق</button></div>
+    <p class="note" dir="ltr" style="text-align:center;font-size:.7em;color:#4a5a66">© Anas Abdulhkim. All rights reserved. For feedback only; please do not redistribute.</p>`;
+  d.onclick = e => { const b=e.target.closest('button'); if(!b) return;
+    if(b.hasAttribute('data-close')) d.close(); else if(b.dataset.go!==undefined){ d.close(); go(+b.dataset.go); } };
+  d.showModal();
+}
+function go(i){ at=Math.max(0,Math.min(SCREENS.length-1,i)); render(); }
+
+$('panel').addEventListener('click', e => {
+  const cb=e.target.closest('[data-card]'); if(cb) return openCard(cb.dataset.card);
+  const s=SCREENS[at], t=S();
+  if(e.target.closest('[data-usage]')){ t.usageOn=!t.usageOn; render(); return; }
+  if(e.target.closest('[data-hint]')){ t.hintOn=!t.hintOn; render(); return; }
+  if(s.type==='sort'){
+    const w=e.target.closest('[data-word]'); if(w){ t.sel=+w.dataset.word; render(); return; }
+    const col=e.target.closest('[data-group]'); if(!col) return;
+    if(t.sel===null) return say('اختر كلمةً أولًا.');
+    const [text,group,why]=s.items[t.sel];
+    if(+col.dataset.group===group){
+      t.placed[t.sel]=true; t.sel=null; render();
+      say(Object.keys(t.placed).length===s.items.length ? '✓ أحسنت! صنّفتَ كلَّ الكلمات.' : `✓ ${text}: ${why}`, 'ok');
+    } else { say('✗ ليست هنا. حاول مرة أخرى.','bad'); const b=$('panel').querySelector(`[data-word="${t.sel}"]`); if(b) b.classList.add('shake'); }
+  } else if(s.type==='check'){
+    const b=e.target.closest('[data-q]'); if(!b) return;
+    const qi=+b.dataset.q, oi=+b.dataset.o, q=s.questions[qi];
+    const a=t.a[qi]||(t.a[qi]={tried:[],done:false}); if(a.done) return;
+    if(oi===q.a) a.done=true; else if(!a.tried.includes(oi)) a.tried.push(oi);
+    render();
+  } else if(s.type==='write'){
+    const b=e.target.closest('[data-rev]'); if(b){ t.rev[+b.dataset.rev]=true; render(); }
+  } else if(s.type==='quiz'){
+    const q=e.target.closest('[data-qz]');
+    if(q && t.pick===null){ t.pick=+q.dataset.qz; const ok=t.pick===s.questions[t.i].a; t.res[t.i]=ok; if(ok) t.score++; render(); }
+    else if(e.target.closest('[data-qnext]')){ if(t.i===s.questions.length-1) t.done=true; else { t.i++; t.pick=null; } render(); }
+    else if(e.target.closest('[data-qrestart]')){ st[at]=init(s); render(); }
+  }
+});
+$('show').onclick = () => {
+  const s=SCREENS[at], t=S();
+  if(s.type==='sort'){ s.items.forEach((_,i)=>t.placed[i]=true); t.sel=null; render(); say('هذه هي الإجابة الصحيحة.'); }
+  else if(s.type==='check'){ s.questions.forEach((_,i)=>t.a[i]={tried:(t.a[i]||{tried:[]}).tried,done:true}); render(); }
+  else if(s.type==='write'){ s.items.forEach((_,i)=>t.rev[i]=true); render(); }
+};
+$('reset').onclick = () => { st[at]=init(SCREENS[at]); render(); };
+$('next').onclick = () => go(at+1);
+$('prev').onclick = () => go(at-1);
+$('review').onclick = openReview;
+$('index').onclick = openIndex;
+document.addEventListener('keydown', e => { if($('dlg').open) return; if(e.key==='ArrowLeft') go(at+1); else if(e.key==='ArrowRight') go(at-1); });
+render();
+</script>
+</body>
+</html>
