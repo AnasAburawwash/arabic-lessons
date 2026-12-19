@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>امتحان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<!--
+  Exam engine (generic). Content comes from an exam JSON (see tools/docx2exam.py).
+  Data source, in this order:
+    1. inline: the <script id="exam-data"> block (filled by tools/build_exam_page.py → self-contained page)
+    2. URL:    exam.html?exam=../exams/eg-bac/arabic/unit-1/exam.json&view=prototype   (needs a web server)
+  Optional URL params: view=<name> (default: first view, else all questions), mode=practice|exam (skip the choice).
+-->
+<style>
+:root{--bg:#faf6ee;--card:#fffdf9;--ink:#22303a;--line:#e3dac8;--ok:#2e7d32;--bad:#b3261e;--warn:#d08700}
+.k-mcq,body[data-k=mcq]{--c:#2d4f73;--soft:#e4ecf5}
+.k-short,body[data-k=short]{--c:#9a4b00;--soft:#fbeadb}
+.k-composition,body[data-k=composition]{--c:#6a3fa8;--soft:#eee6f8}
+.k-gen,body[data-k=gen]{--c:#0f6e6a;--soft:#e2f1ef}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Naskh Arabic','Amiri','Traditional Arabic','Segoe UI',serif;font-size:clamp(17px,1.95vw,24px);line-height:1.8;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;color:var(--c);opacity:.07;font-weight:700}
+#bg span{position:absolute;white-space:nowrap}
+header,footer{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 16px;min-height:58px}
+.ttl{flex:1;text-align:center;line-height:1.3}
+.ttl small{display:block;color:var(--c);font-size:.6em}
+.ttl h1{font-size:1.1em;margin:0}
+.prog{min-width:110px;text-align:center;font-size:.7em}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:2px;direction:rtl;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c)}
+main{position:relative;flex:1;overflow:auto;padding:4px 16px;display:flex}
+.panel{margin:auto;width:min(980px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 24px;box-shadow:0 4px 18px #0000000d}
+h2{margin:0 0 6px;color:var(--c);font-size:1.1em}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:2px 16px;min-height:46px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+button.primary{background:var(--c);border-color:var(--c);color:#fff}
+button:focus-visible{outline:3px solid #d08700;outline-offset:2px}
+.small{min-height:38px;padding:0 12px;font-size:.8em}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.def{background:var(--soft);border-radius:12px;padding:6px 16px;border-inline-start:6px solid var(--c)}
+.note{margin:6px 0 0;font-size:.9em}
+.instr{margin:0 0 4px;font-size:.9em;color:#4a5a66}
+dialog{max-height:92vh;overflow:auto;font:inherit;color:inherit;background:var(--card);border:3px solid var(--c);border-radius:18px;width:min(760px,94vw);padding:12px 22px}
+dialog::backdrop{background:#0006}
+.badge{font-size:.7em;border-radius:999px;padding:0 12px;background:var(--soft);color:var(--c);border:2px solid var(--c);white-space:nowrap}
+.timer{font-size:.85em;font-weight:700;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--warn)}
+.qhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.qhead h2{flex:1;margin:0;line-height:1.6}
+.qnum{color:var(--c);font-weight:700;white-space:nowrap}
+.tag{font-size:.7em;background:var(--soft);color:var(--c);border-radius:8px;padding:0 10px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:right;width:100%;padding:4px 14px}
+.opt .l{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.85em}
+.opt.sel{border-color:var(--c);background:var(--soft)}
+.opt.sel .l{background:var(--c);border-color:var(--c);color:#fff}
+.opt.right{border-color:var(--ok);background:#e6f4e7;color:var(--ok);font-weight:700}
+.opt.right .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:#fbe9e7;color:var(--bad)}
+.opt.wrong .l{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.wrong .t{text-decoration:line-through}
+.opt:disabled{opacity:1;cursor:default}
+.why{margin-top:10px;background:#f1f8f1;border-inline-start:6px solid var(--ok);border-radius:10px;padding:4px 14px;font-size:.9em}
+.why b{color:var(--ok)}
+.why.badv{background:#fdf1ef;border-color:var(--bad)}.why.badv b{color:var(--bad)}
+.paper{margin-top:12px;border:2px dashed var(--c);border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:12px}
+.paper .i{font-size:1.6em}
+.flag.on{background:#fff7e0;border-color:var(--warn)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.mode{border:3px solid var(--line);border-radius:16px;padding:8px 16px;text-align:right;background:#fff;min-height:0;display:block;width:100%}
+.mode.sel{border-color:var(--c);background:var(--soft)}
+.mode b{display:block;font-size:1.2em;color:var(--c)}
+.mode ul{margin:2px 0 0;padding-inline-start:1.2em;font-size:.8em;line-height:1.7}
+.facts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 2px}
+.fact{background:var(--soft);border-radius:12px;padding:0 14px;font-size:.85em}
+.fact b{color:var(--c)}
+.gsec{margin:8px 0 2px;font-weight:700;font-size:.85em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.cell{position:relative;min-height:50px;padding:0;font-weight:700}
+.cell.ans{background:#2d4f73;border-color:#2d4f73;color:#fff}
+.cell.wr{border-style:dashed}
+.cell.cur{outline:3px solid var(--warn);outline-offset:2px}
+.cell .f{position:absolute;top:-10px;left:-6px;font-size:.8em}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.75em;margin-top:10px;color:#4a5a66}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:inline-block}
+.sw.a{background:#2d4f73;border-color:#2d4f73}
+.score{display:flex;align-items:center;gap:20px;justify-content:center;flex-wrap:wrap}
+.ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0)}
+.ring>div{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.2}
+.ring b{font-size:1.6em;color:var(--c)}
+.secs{flex:1;min-width:300px}
+.srow{display:grid;grid-template-columns:170px 1fr 90px;align-items:center;gap:10px;font-size:.85em;margin:4px 0}
+.srow .bar{height:12px;border-radius:6px}
+.pending{color:var(--warn);font-weight:700}
+.model{margin-top:10px;background:var(--soft);border-radius:12px;padding:6px 14px;font-size:.9em}
+.model small{display:block;color:#4a5a66}
+.marks{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.marks button.sel{background:var(--c);border-color:var(--c);color:#fff}
+.rv{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:6px 0;font-size:.85em}
+.rv:last-child{border:0}
+.rv .m{flex:0 0 34px;font-size:1.2em;text-align:center}
+.rv .b{flex:1}
+.rv .a{display:block;color:#4a5a66;font-size:.9em}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.copy{margin:10px 0 0;text-align:center;font-size:.6em;color:#8a8577}
+@media (max-width:700px){.modes{grid-template-columns:1fr}.srow{grid-template-columns:120px 1fr 70px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-k="gen">
+<div id="bg" aria-hidden="true"></div>
+<header id="hdr"></header>
+<main><section class="panel" id="panel"><p style="text-align:center">…</p></section></main>
+<footer id="ftr"></footer>
+<dialog id="dlg"></dialog>
+<script id="exam-data" type="application/json">{"schema_version": 1, "id": "eg-bac-ar-unit1-exam1", "meta": {"title": "امتحان شامل في مادة اللغة العربية - البكالوريا المصرية", "subtitle": "بروفة الوحدة الأولى: (العلم والضمير)", "teacher": "أ. عبدالله عيد", "duration_min": 180, "duration_text": "3 ساعات", "total_marks": 65, "source": "كتاب البكالوريا الأصلي", "curriculum": "eg-bac", "subject": "arabic", "unit": 1, "source_file": "امتحان_اللغة_العربية_الوحدة_الأولى_العلم_والضمير.docx"}, "sections": [{"id": "mcq", "type": "mcq", "title": "القسم الأول: أسئلة الاختيار من متعدد (50 سؤالاً - لكل سؤال درجة واحدة)", "groups": [{"title": "أولاً: القراءة المتأصلة والنصوص المعلوماتية (الدرس الأول: العلم بين القانون والضمير)", "questions": [{"id": "q1", "text": "الفكرة الرئيسية المحورية التي يدور حولها نص \"العلم بين القانون والضمير\" هي:", "options": [{"id": "a", "text": "خطورة التقدم التكنولوجي على المجتمعات البشرية."}, {"id": "b", "text": "كفاية القوانين والتشريعات لضبط الاختراعات العلمية."}, {"id": "c", "text": "تحدد قيمة العلم بمدى خضوعه للضمير والمسؤولية الأخلاقية."}, {"id": "d", "text": "تفوق العلم الحديث على العلوم والمعارف القديمة."}], "answer": "c", "explanation": "لأن نص الدرس الأول يركز محورياً على أن العلم بدون ضوابط أخلاقية وضمير يتحول لوسيلة هدم.", "marks": 1, "skills": []}, {"id": "q2", "text": "مرادف كلمة \"تضاهي\" في قول الكاتب: \"لم يعرف الإنسان في تاريخه قوة تضاهي قوة العلم\":", "options": [{"id": "a", "text": "تناقض وتخالف."}, {"id": "b", "text": "تماثل وتساوي."}, {"id": "c", "text": "تسبق وتتفوق."}, {"id": "d", "text": "تبتعد وتختلف."}], "answer": "b", "explanation": "تضاهي في المعجم والسياق تعني تماثل وتساوي وتضارع.", "marks": 1, "skills": []}]}, {"title": "ثانياً: النصوص الأدبية والنثر الحديث (الدرس الثاني: الخلق جوهر الفضيلة للمنفلوطي)", "questions": [{"id": "q11", "text": "يعرف المنفلوطي \"الخُلُق\" في نص \"الخلق جوهر الفضيلة\" بأنه:", "options": [{"id": "a", "text": "الالتزام بالقوانين الحكومية خوفاً من العقاب."}, {"id": "b", "text": "شعور المرء بأنه مسؤول أمام ضميره عما يفعل."}, {"id": "c", "text": "التظاهر بالطيب أمام أفراد المجتمع."}, {"id": "d", "text": "تحصيل العلوم والمعارف الدقيقة."}], "answer": "b", "explanation": "تعريف المنفلوطي الصريح للخلق بأنه شعور المرء بمسؤوليته أمام ضميره.", "marks": 1, "skills": []}, {"id": "q16", "text": "الصورة البيانية في قول المنفلوطي: \"الدمعة التي تترقرق في عين الرحيم\":", "options": [{"id": "a", "text": "استعارة تصريحية تمثل التكاسل."}, {"id": "b", "text": "كناية عن رقة القلب وسرعة التأثر الإنساني."}, {"id": "c", "text": "تشبيه مجمل يوضح القسوة."}, {"id": "d", "text": "مجاز مرسل علاقته المحلية."}], "answer": "b", "explanation": "كناية عن رقة الملمس الوجداني وسرعة التأثر والتعاطف الإنساني.", "marks": 1, "skills": []}]}, {"title": "ثالثاً: النصوص الشعرية والبلاغة (الدرس الثالث: قصيدة العلم نور لمعروف الرصافي)", "questions": [{"id": "q22", "text": "التضاد البديعي في البيت الأول: \"عَاجِزُ أَهْلِهَا يُمْسِي قَدِيرًا\":", "options": [{"id": "a", "text": "طباق بين (عاجز) و(قدير) يوضح أثر العلم في تحويل الضعف إلى قوة."}, {"id": "b", "text": "مقابلة بين شطري البيت بالكامل."}, {"id": "c", "text": "جناس ناقص يطرب الأذن."}, {"id": "d", "text": "مراعاة نظير بين الأهل والبلاد."}], "answer": "a", "explanation": "طباق يوضح القدرة المحولة للعلم في رفع شأن الضعيف إلى قوة ونماء.", "marks": 1, "skills": []}, {"id": "q24", "text": "الصورة الشعرية في قول الشاعر: \"فَإِنَّ عِمَادَ بَيْتِ المَجْدِ خُلُقٌ\":", "options": [{"id": "a", "text": "استعارة مكنية تمثل البيت بالمجد."}, {"id": "b", "text": "تشبيه حيث جعل الخلق كالعماد والسارية التي يقوم عليها المجد."}, {"id": "c", "text": "مجاز مرسل علاقته السببية."}, {"id": "d", "text": "كناية عن ضخامة المباني."}], "answer": "b", "explanation": "تشبيه يمثل الخلق بالسارية والعماد الأساسي الذي يقوم عليه المجد.", "marks": 1, "skills": []}]}, {"title": "رابعاً: القواعد النحوية والتطبيقات (الدرس النحوي الأول: الأسماء الخمسة وإعرابها)", "questions": [{"id": "q33", "text": "عند دخول (إنّ) على جملة \"أبوك ذو علم وفضل\"، تصبح الصياغة النحوية الصحيحة:", "options": [{"id": "a", "text": "إن أباك ذو علم وفضل."}, {"id": "b", "text": "إن أبوك ذا علم وفضل."}, {"id": "c", "text": "إن أبيك ذي علم وفضل."}, {"id": "d", "text": "إن أباك ذا علم وفضل."}], "answer": "a", "explanation": "(أباك) اسم إن منصوب بالألف، و(ذو) خبر إن مرفوع بالواو.", "marks": 1, "skills": []}, {"id": "q35", "text": "جملة واحدة مما يلي تضمنت اسماً من الأسماء الخمسة يُعرب بالحركات الأصلية (غير مُعرب بالحروف):", "options": [{"id": "a", "text": "حضر أبوه الحفل."}, {"id": "b", "text": "احترمت أبي في كل وقت."}, {"id": "c", "text": "سلمت على ذي الفضل."}, {"id": "d", "text": "نطق فوك بالحق."}], "answer": "b", "explanation": "(أبي) أضيفت لياء المتكلم فتعرب بحركات مقدرة على ما قبل الياء وليست بالحروف.", "marks": 1, "skills": []}]}, {"title": "خامساً: القواعد المكملة والإملاء (الممنوع من الصرف وشؤون التاء والهمزة)", "questions": [{"id": "q42", "text": "الجملة التي يُجر فيها الاسم الممنوع من الصرف بالكسرة الظاهرة هي:", "options": [{"id": "a", "text": "صليت في مساجد كثيرة."}, {"id": "b", "text": "صليت في المساجد الأثرية."}, {"id": "c", "text": "مررت بعمر الباحث الصادق."}, {"id": "d", "text": "تعلمت من علماء أوفياء."}], "answer": "b", "explanation": "تجر بالكسرة لأنها اقترنت بـ (أل) التعريف: \"في المساجد\".", "marks": 1, "skills": []}, {"id": "q50", "text": "الضبط الصحيح لكلمة (عمر) في جملة \"سلمت على عُمَرَ\":", "options": [{"id": "a", "text": "عُمَرِ (بالكسرة والتنوين)."}, {"id": "b", "text": "عُمَرَ (بالفتحة نيابة عن الكسرة لأنه ممنوع من الصرف)."}, {"id": "c", "text": "عُمَرُ (بالضم والتنوين)."}, {"id": "d", "text": "عُمَرٍ (بالكسر المزدوج)."}], "answer": "b", "explanation": "(عُمَرَ) اسم مجرور بعلى وعلامة جره الفتحة نيابة عن الكسرة لأنه علم على وزن فُعَل.", "marks": 1, "skills": []}]}]}, {"id": "short", "type": "written", "title": "القسم الثاني: الأسئلة المقالية التحليلية والنحوية (10 أسئلة - لكل سؤال درجة واحدة)", "questions": [{"id": "q54", "tag": "تطبيق نحوي 1", "text": "أدخل كلمة (أبوك) و(ذو) في جملة مفيدة بحيث يكون الأول اسماً لـ (إنّ) والثاني خبراً لها، مع ضبط الحروف إعرابياً بشكل تام.", "model_answer": "الصياغة النحوية الصحيحة: \"إنّ أباك ذو فضل وعلم\".\nالشرح الإعرابي: (أباك): اسم إن منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة، والكاف مضاف إليه. (ذو): خبر إن مرفوع وعلامة رفعه الواو لأنه من الأسماء الخمسة، و(فضل): مضاف إليه مجرور بالكسرة.", "marks": 1, "skills": []}, {"id": "q55", "tag": "تطبيق نحوي 2", "text": "\"مررتُ بـ (مساجد) كثيرة\" - \"مررتُ بـ (المساجد) الكثيرة\". علل سبب اختلاف علامة جر كلمة (مساجد) في الجملتين السابقتين رغم منعها من الصرف.", "model_answer": "في الجملة الأولى (مساجد): جرت بالفتحة نيابة عن الكسرة لأنها اسم ممنوع من الصرف (صيغة منتهى الجموع) مجرد من (أل) ومن الإضافة. أما في الجملة الثانية (المساجد): فجرت بالكسرة الظاهرة لأنها اقترنت بـ (أل) التعريف، والممنوع من الصرف إذا أضيف أو عُرف بـ (أل) يُجر بالكسرة.", "marks": 1, "skills": []}]}, {"id": "composition", "type": "written", "title": "القسم الثالث: أسئلة التعبير بأنواعه المتنوعة (5 أسئلة - 5 درجات)", "questions": [{"id": "t1", "tag": "التعبير الوظيفي - اللافتة الإرشادية", "text": "اكتب لافتة إرشادية موجزة في حدود سطر واحد داخل إطار توجه فيها زملاءك الطلاب إلى ضرورة اقتران البحث التكنولوجي بالقيم الأخلاقية والمسؤولية الذاتية.", "rubric": "المعايير: الإيجاز، الوضوح، كتابتها داخل إطار زاهٍ، واشتمالها على فكرة اقتران العلم بالضمير (مثال: \"يا طالب العلم، اجعل ضميرك الهادي لاكتشافك لتسعد أمتك\").", "marks": 1, "skills": []}, {"id": "t3", "tag": "التعبير الحجاجي - الفقرة الإقناعية", "text": "اكتب فقرة حجاجية من خمسة أسطر بعنوان \"لماذا لا تكفي القوانين وحدها لضبط الذكاء الاصطناعي؟\"، مستخدماً أدوات الربط الحجاجي ومستدلاً بمثال واقعي من التكنولوجيا.", "rubric": "المعايير: الالتزام بـ 5 أسطر، الاستدلال المنطقي بحجج وضرب مثال على الذكاء الاصطناعي، استخدام أدوات الربط (لأن، وبناءً على ذلك، ومما يدل).", "marks": 1, "skills": []}]}], "views": {"prototype": {"questions": ["q1", "q2", "q11", "q16", "q22", "q24", "q33", "q35", "q42", "q50", "q54", "q55", "t1", "t3"], "duration_min": 20}}}</script>
+<script id="exam-config" type="application/json">{"view": "prototype"}</script>
+<script>
+'use strict';
+/* ===================== helpers ===================== */
+const $ = id => document.getElementById(id);
+const ar = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const txt = s => ar(esc(s)).replace(/\n/g, '<br>');           // teacher text → safe HTML, Arabic digits
+const LET = {a:'أ', b:'ب', c:'ج', d:'د', e:'هـ'};
+const fmtMark = m => ar(Math.round(m * 100) / 100).replace('.', '٫');   // 7.5 → ٧٫٥ (Arabic decimal sign)
+const mmss = sec => { sec = Math.max(0, Math.ceil(sec)); return ar(String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0')); };
+const store = {   // localStorage can be missing or throw (private mode, some webviews)
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+const SEC_SHORT = {mcq:'الاختيار من متعدد', short:'الأسئلة المقاليّة', composition:'التعبير'};
+const BG_DEFAULT = ['العربية','نَحْو','بَلاغة','قِراءة','تَعبير','إملاء','ض','ع','ن','امتحان'];
+const SPOTS = [[2,10,3.2],[88,14,7],[1,40,6.5],[85,38,3],[3,68,2.8],[91,60,6],[9,84,5],[80,82,3.4],[46,1,3],[50,86,6]];
+
+/* ===================== load ===================== */
+let EXAM, VIEW_NAME, ITEMS, DURATION, KEY;
+let S;   // state, saved after every change
+
+async function load(){
+  const params = new URLSearchParams(location.search);
+  const inline = $('exam-data').textContent.trim();
+  const cfg = (() => { try { return JSON.parse($('exam-config').textContent); } catch { return {}; } })();
+  if (inline && !inline.startsWith('/*')) EXAM = JSON.parse(inline);
+  else if (params.get('exam')) EXAM = await (await fetch(params.get('exam'))).json();
+  else throw new Error('لا توجد بيانات امتحان. افتح الصفحة المبنيّة، أو أضف ?exam=… إلى الرابط.');
+
+  VIEW_NAME = params.get('view') || cfg.view || Object.keys(EXAM.views || {})[0] || null;
+  const view = VIEW_NAME && EXAM.views && EXAM.views[VIEW_NAME];
+
+  // flatten sections → items in exam order, with section/group info
+  const all = [];
+  for (const s of EXAM.sections) {
+    const m = s.title.match(/:\s*([^(]+)/);
+    const secTitle = m ? m[1].trim() : s.title;
+    const groups = s.groups || [{title:'', questions: s.questions || []}];
+    for (const g of groups) {
+      const gm = (g.title || '').match(/\(([^)]*)\)/), inner = gm ? gm[1] : '';
+      const group = inner.includes(':') ? inner.split(':').slice(1).join(':').trim() : inner.trim();
+      for (const q of g.questions) all.push({...q, sec: s.id, secTitle, group});
+    }
+  }
+  const byId = Object.fromEntries(all.map(q => [q.id, q]));
+  ITEMS = view ? view.questions.map(id => byId[id]).filter(Boolean) : all;
+  DURATION = ((view && view.duration_min) || EXAM.meta.duration_min || 60) * 60;
+  KEY = 'exam:' + EXAM.id + ':' + (VIEW_NAME || 'all');
+
+  document.title = (EXAM.meta.subtitle || EXAM.meta.title) + ' · امتحان';
+  const words = EXAM.meta.bg_words || BG_DEFAULT;
+  $('bg').innerHTML = words.slice(0,10).map((w,i)=>{const [x,y,s]=SPOTS[i];return `<span style="left:${x}%;top:${y}%;font-size:${s}em">${esc(w)}</span>`}).join('');
+
+  S = store.get(KEY) || fresh();
+  if (params.get('mode') && S.phase === 'start') S.mode = params.get('mode');
+  render();
+  setInterval(tick, 1000);
+}
+
+function fresh(){
+  return {phase:'start', mode:'exam', i:0, ans:{}, flags:{}, shown:{}, marks:{}, endAt:null, startedAt:null, submittedAt:null, mi:0, filter:'all'};
+}
+function save(){ store.set(KEY, S); }
+
+/* ===================== derived values ===================== */
+const isMcq = q => q.sec === 'mcq';
+const label = q => (q.id[0] === 't' ? 'تعبير ' : 'س ') + ar(q.id.slice(1));
+const totalMarks = () => ITEMS.reduce((a,q) => a + q.marks, 0);
+const written = () => ITEMS.filter(q => !isMcq(q));
+const mcqs = () => ITEMS.filter(isMcq);
+function score(){
+  let got = 0, pending = 0;
+  const bySec = {};
+  for (const q of ITEMS) {
+    const b = bySec[q.sec] ||= {got:0, max:0, pending:0};
+    b.max += q.marks;
+    if (isMcq(q)) { if (S.ans[q.id] === q.answer) { got += q.marks; b.got += q.marks; } }
+    else if (q.id in S.marks) { got += S.marks[q.id]; b.got += S.marks[q.id]; }
+    else { pending += q.marks; b.pending += q.marks; }
+  }
+  return {got, pending, bySec};
+}
+const remaining = () => S.endAt ? (S.endAt - Date.now()) / 1000 : DURATION;
+
+/* ===================== rendering ===================== */
+function setKind(k){ document.body.dataset.k = k; }
+function render(){
+  const f = {start:renderStart, q:renderQuestion, results:renderResults, mark:renderMark, review:renderReview}[S.phase];
+  f(); save();
+}
+
+function renderStart(){
+  setKind('gen');
+  const m = EXAM.meta, resumable = S.startedAt && !S.submittedAt;
+  $('hdr').innerHTML = `<span></span><div class="ttl"><small>${esc(m.teacher || '')}${m.source ? ' · ' + esc(m.source) : ''}</small><h1>${txt(m.subtitle || m.title)}</h1></div><span></span>`;
+  $('panel').innerHTML = `<h2 style="text-align:center">${txt(m.title)}</h2>
+    <div class="facts"><span class="fact"><b>${ar(ITEMS.length)}</b> سؤالًا</span><span class="fact"><b>${fmtMark(totalMarks())}</b> درجة</span><span class="fact">⏱ <b>${ar(Math.round(DURATION/60))}</b> دقيقة</span></div>
+    ${VIEW_NAME === 'prototype' ? '<p class="instr" style="text-align:center">نسخةٌ تجريبيّة: عيِّنةٌ من كلِّ قسمٍ من أقسام الامتحان.</p>' : ''}
+    ${resumable ? `<div class="def" style="margin-top:8px">لديك ${S.mode === 'exam' ? 'امتحانٌ' : 'تدريبٌ'} لم يكتمل. يمكنك متابعتُه أو البدءُ من جديد.</div>` : ''}
+    <div class="modes">
+      <button class="mode ${S.mode==='practice'?'sel':''}" data-act="mode" data-v="practice" aria-pressed="${S.mode==='practice'}"><b>📘 تدريب</b><ul><li>تظهرُ الإجابةُ الصحيحةُ وتعليلُها بعدَ كلِّ سؤال.</li><li>بلا وقت.</li></ul></button>
+      <button class="mode ${S.mode==='exam'?'sel':''}" data-act="mode" data-v="exam" aria-pressed="${S.mode==='exam'}"><b>⏱ امتحان</b><ul><li>وقتٌ محدَّد: ${ar(Math.round(DURATION/60))} دقيقة.</li><li>تتنقّلُ بين الأسئلة وتُعلِّمُ ما تريدُ مراجعتَه.</li><li>النتيجةُ والتصحيحُ في النهاية.</li></ul></button>
+    </div>
+    ${written().length ? '<p class="note" style="text-align:center">✍️ الأسئلةُ المقاليّةُ والتعبيرُ: تُكتبُ إجابتُها في الورقة.</p>' : ''}
+    <p class="copy">© ${esc(EXAM.meta.teacher || '')} · جميعُ الحقوقِ محفوظة · نسخةٌ تجريبيّة</p>`;
+  $('ftr').innerHTML = resumable
+    ? `<button data-act="restart">ابدأ من جديد</button><button class="primary" data-act="resume" style="min-width:220px">متابعة</button><span></span>`
+    : `<span></span><button class="primary" data-act="begin" style="min-width:220px">${S.mode==='exam' ? 'ابدأ الامتحان' : 'ابدأ التدريب'}</button><span></span>`;
+}
+
+function qHeader(q){
+  const pos = S.i + 1;
+  return `<button class="small" data-act="grid">▦ الأسئلة</button>
+   <div class="ttl"><small>${esc(q.secTitle)}${q.group ? ' · ' + esc(q.group) : ''}</small><h1>السؤال ${ar(pos)} من ${ar(ITEMS.length)}</h1></div>
+   <div class="prog">${S.mode==='exam' ? `<span class="timer" id="timer">⏱ ${mmss(remaining())}</span>` : '<span class="badge">تدريب</span>'}
+   <div class="bar"><i style="width:${pos/ITEMS.length*100}%"></i></div></div>`;
+}
+
+function renderQuestion(){
+  const q = ITEMS[S.i];
+  setKind(q.sec);
+  $('hdr').innerHTML = qHeader(q);
+  let body = `<div class="qhead"><span class="qnum">${label(q)}</span>${!isMcq(q) && q.tag ? `<span class="tag">${txt(q.tag)}</span>` : ''}${!isMcq(q) ? `<span class="tag">${fmtMark(q.marks)} درجة</span>` : ''}${isMcq(q) ? `<h2>${txt(q.text)}</h2>` : ''}</div>`;
+  if (isMcq(q)) {
+    const sel = S.ans[q.id], reveal = S.mode === 'practice' && sel;
+    body += `<div class="opts" role="group" aria-label="الخيارات">${q.options.map(o => {
+      let cls = '';
+      if (reveal) { if (o.id === q.answer) cls = 'right'; else if (o.id === sel) cls = 'wrong'; }
+      else if (o.id === sel) cls = 'sel';
+      return `<button class="opt ${cls}" data-act="pick" data-v="${o.id}" ${reveal ? 'disabled' : ''} aria-pressed="${o.id===sel}"><span class="l">${LET[o.id] || o.id}</span><span class="t">${txt(o.text)}</span></button>`;
+    }).join('')}</div>`;
+    if (reveal) {
+      const ok = sel === q.answer;
+      body += `<div class="why ${ok?'':'badv'}" role="status"><b>${ok ? '✓ إجابةٌ صحيحة.' : '✗ الإجابةُ الصحيحة: (' + (LET[q.answer]||q.answer) + ').'}</b> ${txt(q.explanation)}</div>`;
+    }
+  } else {
+    body += `<h2 style="margin-top:6px">${txt(q.text)}</h2>
+      <div class="paper"><span class="i">✍️</span><span style="flex:1">اكتبْ إجابتَك في الورقة.</span></div>`;
+    if (S.mode === 'practice') body += S.shown[q.id] ? modelAndMarks(q) : `<div class="row" style="margin-top:10px"><button data-act="showModel">أظهر نموذج الإجابة</button></div>`;
+  }
+  $('panel').innerHTML = body;
+  const last = S.i === ITEMS.length - 1;
+  $('ftr').innerHTML = `<button data-act="prev" ${S.i===0?'disabled':''}>السابق</button>
+    <div class="row">${S.mode==='exam' ? `<button class="flag ${S.flags[q.id]?'on':''}" data-act="flag">🚩 ${S.flags[q.id] ? 'مُعلَّم للمراجعة' : 'علِّمه للمراجعة'}</button>` : ''}</div>
+    <button class="primary" data-act="${last ? 'finish' : 'next'}">${last ? (S.mode==='exam' ? 'إنهاء' : 'النتيجة') : 'التالي'}</button>`;
+  document.querySelector('main').scrollTop = 0;
+}
+
+function modelAndMarks(q){
+  const isComp = q.sec === 'composition';
+  const opts = [0, q.marks/2, q.marks];
+  return `<div class="model"><small>${isComp ? 'معاييرُ التصحيح' : 'نموذجُ الإجابة'}${EXAM.meta.teacher ? ' (' + esc(EXAM.meta.teacher) + ')' : ''}</small>${txt(isComp ? q.rubric : q.model_answer) || '—'}</div>
+    <p class="instr" style="text-align:center;margin-top:10px">قارِنْ إجابتَك المكتوبةَ بالنموذج، ثم اخترْ درجتَك:</p>
+    <div class="marks">${opts.map((v,i) => `<button data-act="mark" data-v="${v}" class="${S.marks[q.id]===v?'sel':''}" aria-pressed="${S.marks[q.id]===v}">${['✗','◐','✓'][i]} ${fmtMark(v)}</button>`).join('')}</div>`;
+}
+
+function gridDialog(){
+  const secs = [...new Set(ITEMS.map(q => q.sec))];
+  const ans = mcqs().filter(q => S.ans[q.id]).length, flags = ITEMS.filter(q => S.flags[q.id]).length;
+  const unanswered = mcqs().length - ans;
+  const d = $('dlg');
+  d.innerHTML = `<h2>الأسئلة</h2>${secs.map(sec => `<div class="gsec">${ITEMS.find(q=>q.sec===sec).secTitle}</div>
+     <div class="grid">${ITEMS.map((q,i) => q.sec !== sec ? '' : `<button class="cell ${S.ans[q.id]?'ans':''} ${isMcq(q)?'':'wr'} ${i===S.i?'cur':''}" data-act="go" data-v="${i}" aria-label="السؤال ${ar(i+1)}">${ar(i+1)}${S.flags[q.id]?'<span class="f">🚩</span>':''}</button>`).join('')}</div>`).join('')}
+    <div class="legend"><span><i class="sw a"></i> أُجيبَ عنه</span><span><i class="sw"></i> لم يُجَب عنه</span>${written().length?'<span><i class="sw" style="border-style:dashed"></i> يُكتبُ في الورقة</span>':''}${S.mode==='exam'?'<span>🚩 مُعلَّم للمراجعة</span>':''}<span><i class="sw" style="outline:3px solid #d08700"></i> السؤالُ الحالي</span></div>
+    <div class="def" style="margin-top:10px">أجبتَ عن <b>${ar(ans)}</b> من <b>${ar(mcqs().length)}</b> من أسئلة الاختيار${S.mode==='exam' ? ` · مُعلَّمٌ للمراجعة: <b>${ar(flags)}</b>` : ''}
+      ${unanswered ? `<br><span class="warn">تنبيه: ${ar(unanswered)} ${unanswered===1?'سؤالٌ':'أسئلةٍ'} بلا إجابة.</span>` : ''}</div>
+    <div class="row" style="margin-top:10px"><button data-act="close">رجوع إلى السؤال</button><button class="primary" data-act="submit">${S.mode==='exam' ? 'سلِّم الامتحان' : 'أنهِ التدريب'}</button></div>`;
+  if (!d.open) d.showModal();
+}
+
+function renderResults(){
+  setKind('gen');
+  const sc = score(), max = totalMarks(), p = Math.round(sc.got / max * 100);
+  const used = S.autoSubmitted ? Math.round(DURATION / 60) : (S.submittedAt && S.startedAt ? Math.round((S.submittedAt - S.startedAt) / 60000) : null);
+  $('hdr').innerHTML = `<span></span><div class="ttl"><small>${txt(EXAM.meta.subtitle || EXAM.meta.title)}</small><h1>النتيجة</h1></div>${used !== null && S.mode==='exam' ? `<span class="badge">الوقت: ${ar(used)} د</span>` : '<span></span>'}`;
+  const rows = Object.entries(sc.bySec).map(([sec,b]) => `<div class="srow k-${sec}"><span>${SEC_SHORT[sec] || sec}</span><div class="bar"><i style="width:${b.got/b.max*100}%"></i></div><span>${b.pending ? `<span class="pending">⏳ ${fmtMark(b.pending)}</span>` : `${fmtMark(b.got)} / ${fmtMark(b.max)}`}</span></div>`).join('');
+  $('panel').innerHTML = `<div class="score">
+     <div class="ring" style="--p:${p}"><div><div><b>${fmtMark(sc.got)}</b> / ${fmtMark(max)}</div><small>${sc.pending ? 'حتى الآن' : ar(p) + '٪'}</small></div></div>
+     <div class="secs">${rows}
+      ${sc.pending ? `<p class="note">⏳ <b>${fmtMark(sc.pending)}</b> ${sc.pending===1?'درجةٌ':'درجاتٍ'} بانتظار التصحيح: قارِنْ إجابتَك المكتوبةَ بنموذجِ الإجابة.</p>` : ''}
+      ${S.autoSubmitted ? '<p class="note warn">انتهى الوقت، فسُلِّم الامتحانُ تلقائيًّا.</p>' : ''}
+     </div></div>`;
+  $('ftr').innerHTML = `<button data-act="restart">أعِد ${S.mode==='exam'?'الامتحان':'التدريب'}</button><button data-act="review">📋 مراجعة الإجابات</button>
+    ${sc.pending ? '<button class="primary" data-act="startMark">✍️ صحِّح المقالي والتعبير</button>' : '<span></span>'}`;
+}
+
+function renderMark(){
+  const list = written(), q = list[S.mi];
+  setKind(q.sec);
+  $('hdr').innerHTML = `<span class="badge">تصحيح</span><div class="ttl"><small>${esc(q.secTitle)}</small><h1>تصحيح ${label(q)}</h1></div><div class="prog">${ar(S.mi+1)} من ${ar(list.length)}<div class="bar"><i style="width:${(S.mi+1)/list.length*100}%"></i></div></div>`;
+  $('panel').innerHTML = `<div class="qhead"><span class="qnum">${label(q)}</span>${q.tag?`<span class="tag">${txt(q.tag)}</span>`:''}<span class="tag">${fmtMark(q.marks)} درجة</span></div>
+    <h2 style="margin-top:4px;font-size:1em">${txt(q.text)}</h2>${modelAndMarks(q)}`;
+  const last = S.mi === list.length - 1;
+  $('ftr').innerHTML = `<button data-act="mprev" ${S.mi===0?'disabled':''}>السابق</button><span></span>
+    <button class="primary" data-act="${last?'toResults':'mnext'}" ${q.id in S.marks ? '' : 'disabled'}>${last ? 'النتيجة' : 'التالي'}</button>`;
+}
+
+function renderReview(){
+  setKind('gen');
+  $('hdr').innerHTML = `<span></span><div class="ttl"><small>${txt(EXAM.meta.subtitle || EXAM.meta.title)}</small><h1>مراجعة الإجابات</h1></div>
+    <div class="row"><button class="small ${S.filter==='all'?'primary':''}" data-act="filter" data-v="all">الكلّ</button><button class="small ${S.filter==='wrong'?'primary':''}" data-act="filter" data-v="wrong">الأخطاء فقط</button></div>`;
+  const rows = ITEMS.map(q => {
+    if (isMcq(q)) {
+      const s = S.ans[q.id], ok = s === q.answer;
+      if (S.filter === 'wrong' && ok) return '';
+      const so = q.options.find(o => o.id === s), co = q.options.find(o => o.id === q.answer);
+      const mine = s ? `(${LET[s]}) ${txt(so.text)}` : 'لم تُجِب';
+      return `<div class="rv"><span class="m ${ok?'ok':'bad'}">${ok?'✓':'✗'}</span><div class="b"><b>${label(q)}:</b> ${txt(q.text)}
+        <span class="a">${ok ? 'إجابتُك: ' + mine : `<span class="bad">إجابتُك: ${mine}</span><br><span class="ok">الصحيحة: (${LET[q.answer]}) ${txt(co.text)}</span><br>${txt(q.explanation)}`}</span></div></div>`;
+    }
+    const m = S.marks[q.id], full = m === q.marks;
+    if (S.filter === 'wrong' && full) return '';
+    return `<div class="rv"><span class="m ${m===undefined?'warn':full?'ok':'bad'}">${m===undefined?'⏳':full?'✓':'◐'}</span><div class="b"><b>${label(q)}:</b> ${txt(q.text)}
+      <span class="a">${m===undefined ? 'لم تُصحَّح بعد.' : 'درجتُك: ' + fmtMark(m) + ' من ' + fmtMark(q.marks)}</span></div></div>`;
+  }).join('');
+  $('panel').innerHTML = rows || '<p style="text-align:center">لا أخطاء. أحسنت! 🌟</p>';
+  $('ftr').innerHTML = `<button data-act="toResults">رجوع إلى النتيجة</button><span></span><span></span>`;
+}
+
+/* ===================== actions ===================== */
+function submit(auto){
+  const d = $('dlg'); if (d.open) d.close();
+  S.submittedAt = Date.now(); S.autoSubmitted = !!auto; S.phase = 'results'; render();
+}
+function tick(){
+  if (S.phase !== 'q' || S.mode !== 'exam') return;
+  const r = remaining(), t = $('timer');
+  if (t) { t.textContent = '⏱ ' + mmss(r); t.classList.toggle('low', r < 300); }
+  if (r <= 0) submit(true);
+}
+
+const ACT = {
+  mode: v => { S.mode = v; },
+  begin: () => { S = {...fresh(), mode:S.mode, phase:'q', startedAt:Date.now()}; if (S.mode==='exam') S.endAt = S.startedAt + DURATION*1000; },
+  resume: () => { S.phase = S.submittedAt ? 'results' : 'q'; if (S.mode==='exam' && remaining() <= 0) return submit(true); },
+  restart: () => { const m = S.mode; S = fresh(); S.mode = m; },
+  pick: v => { const q = ITEMS[S.i]; if (S.mode==='practice' && S.ans[q.id]) return; S.ans[q.id] = v; },
+  showModel: () => { S.shown[ITEMS[S.i].id] = true; },
+  mark: v => { const q = S.phase==='mark' ? written()[S.mi] : ITEMS[S.i]; S.marks[q.id] = Number(v); },
+  flag: () => { const id = ITEMS[S.i].id; S.flags[id] = !S.flags[id]; },
+  prev: () => { if (S.i > 0) S.i--; },
+  next: () => { if (S.i < ITEMS.length-1) S.i++; },
+  finish: () => { gridDialog(); return 'noRender'; },
+  grid: () => { gridDialog(); return 'noRender'; },
+  go: v => { S.i = Number(v); $('dlg').close(); },
+  close: () => { $('dlg').close(); return 'noRender'; },
+  submit: () => submit(false),
+  startMark: () => { const list = written(); const k = list.findIndex(q => !(q.id in S.marks)); S.mi = k < 0 ? 0 : k; S.phase = 'mark'; },
+  mprev: () => { if (S.mi > 0) S.mi--; },
+  mnext: () => { if (S.mi < written().length-1) S.mi++; },
+  toResults: () => { S.phase = 'results'; },
+  review: () => { S.phase = 'review'; },
+  filter: v => { S.filter = v; },
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act, r = ACT[act](b.dataset.v);
+  if (r === 'noRender' || act === 'submit') save();   // submit() renders by itself
+  else render();
+});
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });  // tap outside closes
+document.addEventListener('keydown', e => {   // keyboard helpers for desktop testing
+  if (S.phase !== 'q' || $('dlg').open) return;
+  if (e.key === 'ArrowLeft') { ACT.next(); render(); }
+  if (e.key === 'ArrowRight') { ACT.prev(); render(); }
+});
+
+load().catch(err => { $('panel').innerHTML = `<p class="bad" style="text-align:center">${esc(err.message)}</p>`; });
+</script>
+</body>
+</html>
